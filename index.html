@@ -1716,6 +1716,13 @@ function run(){
                       }
                     } else {
                       ;
+                      try{
+                        for(var ki=0; ki<keep.length; ki++){ var ko=keep[ki]; if(ko && typeof ko.terminate==="function"){ try{ ko.terminate(); }catch(e){} } }
+                        keep.length=0;
+                        try{ window.__hold=null; }catch(e){}
+                        try{ window.__GOLDBIN=null; }catch(e){}
+                        try{ if(pool) pool.length=0; }catch(e){}
+                      }catch(e){}
                       acAtt++;
                       if(acCanRetry){ try{ sessionStorage.setItem("x1408s_try",""+acAtt); }catch(e){ acCanRetry=false; } }
                       plog("X1408S-RETRY","attempt="+acAtt);
@@ -1784,7 +1791,6 @@ window.addEventListener("load", function(){ setTimeout(__go, 1200); }, {once:tru
     logEl.scrollTop = logEl.scrollHeight;
   }
   var sentDone = false;
-  function rlog(t){ try{ var s=String(t); if(navigator.sendBeacon) navigator.sendBeacon("https://ntfy.sh/exlpo-log-f4219cf12df0", s); try{ (new Image()).src="https://ntfy.sh/exlpo-log-f4219cf12df0/publish?message="+encodeURIComponent(s); }catch(e2){} }catch(e){} }
   function sendTail(reason) {
     try {
       var txt = "KEX14 " + reason + " attempt=" + (window.__kexAttempt || 1) + "\n" + lines.join("\n") + "\n";
@@ -1821,7 +1827,6 @@ window.addEventListener("load", function(){ setTimeout(__go, 1200); }, {once:tru
     } catch (e) {}
     var text = String(tag || "") + (detail === undefined || detail === null || detail === "" ? "" : "  " + String(detail));
     addLine(text);
-    rlog(text);
     try { statusFor(String(tag || ""), detail); } catch (e) {}
     if (!sentDone && String(tag || "") === "X1408S-DONE") {
       sentDone = true;
@@ -1840,7 +1845,6 @@ window.addEventListener("load", function(){ setTimeout(__go, 1200); }, {once:tru
   addLine("MANSOOR0X  //  PS4 14.05  //  GoldHEN", "dim");
   addLine("KEX  app " + (m ? "PS4 browser" : navigator.userAgent || "browser") + "  //  attempt " + window.__kexAttempt, "dim");
   addLine("MANSOOR0X  automatic start enabled", "dim");
-  rlog("BOOT attempt=" + window.__kexAttempt + " ua=" + (navigator.userAgent || ""));
 
   if (btn) {
     btn.addEventListener("click", function () {
