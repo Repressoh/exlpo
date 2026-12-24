@@ -1134,7 +1134,7 @@ function run(){
                     
                     var qHex=function(v){ return (v===null||v===undefined)?"null":"0x"+BigInt(v).toString(16); };
                     ;
-                    if(qMode===0){ ; ; return; }
+                    if(qMode===0){ plog("X1408S-RACERES","qMode=0 pua="+puaLog.join("")+" fb="+fbLog.join("")+" idc=0x"+(idc-1).toString(16)); return; }
                     var qOutV=RBUF+0x40n, qOutL=RBUF+0x08n;
                     ;
                     RW.write64(qOutL,4n); RW.write64(qOutV,0n);
@@ -1716,6 +1716,9 @@ function run(){
                       }
                     } else {
                       ;
+                      var rfS="";
+                      try{ if(rf){ rfS=" rvCre=0x"+BigInt(rf.rvCre).toString(16)+" a8=0x"+BigInt(rf.a8).toString(16)+" a10=0x"+BigInt(rf.a10).toString(16)+" rvDel=0x"+BigInt(rf.rvDel).toString(16)+" rvDel2=0x"+BigInt(rf.rvDel2).toString(16)+" rvCre2=0x"+BigInt(rf.rvCre2).toString(16)+" rvHold=0x"+BigInt(rf.rvHold).toString(16)+" evH="+rf.evH+" dtC="+rf.dtC+" holdMs="+rf.holdMs+" w2Ms="+rf.w2Ms; } }catch(e){ rfS=" err="+e; }
+                      plog("X1408S-RACERES","qMode="+qMode+" pua="+puaLog.join("")+" fb="+fbLog.join("")+" qgs=0x"+qgs.toString(16)+" qgv=0x"+qgv.toString(16)+" qgl="+qgl+" idc=0x"+(idc-1).toString(16)+rfS);
                       acAtt++;
                       if(acCanRetry){ try{ sessionStorage.setItem("x1408s_try",""+acAtt); }catch(e){ acCanRetry=false; } }
                       plog("X1408S-RETRY","attempt="+acAtt);
