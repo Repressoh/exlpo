@@ -1772,7 +1772,21 @@ function run(){
                       acAtt++;
                       if(acCanRetry){ try{ sessionStorage.setItem("x1408s_try",""+acAtt); }catch(e){ acCanRetry=false; } }
                       plog("X1408S-RETRY","attempt="+acAtt);
-                      // Do not auto-reload after a failed race: old workers stay alive and the reload OOMs the browser.
+                      // Failed race (fd 3 is still a real socket, kernel untouched): safe to retry.
+                      // Terminate every worker and drop the big buffers first, otherwise the
+                      // reload leaves 36 live workers and the browser OOMs.
+                      if(acCanRetry && acAtt<8){
+                        try{
+                          for(var ki=0; ki<keep.length; ki++){ var ko=keep[ki]; if(ko && typeof ko.terminate==="function"){ try{ ko.terminate(); }catch(e){} } }
+                          keep.length=0;
+                          try{ if(typeof parkWorkers!=="undefined" && parkWorkers){ for(var pi2=0; pi2<parkWorkers.length; pi2++){ try{ parkWorkers[pi2].rig.rpc&&parkWorkers[pi2].rig; }catch(e){} } } }catch(e){}
+                          try{ window.__hold=null; }catch(e){}
+                          try{ window.__GOLDBIN=null; }catch(e){}
+                          try{ if(pool) pool.length=0; }catch(e){}
+                          plog("X1408S-RELOAD","in=800ms");
+                        }catch(e){}
+                        setTimeout(function(){ location.reload(); }, 800);
+                      }
                     }
                     ;
                     return;
