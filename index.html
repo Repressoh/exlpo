@@ -1837,10 +1837,25 @@ window.addEventListener("load", function(){ setTimeout(__go, 1200); }, {once:tru
     logEl.scrollTop = logEl.scrollHeight;
   }
   var sentDone = false;
+  // Live log relay to ntfy.sh (https, so no mixed-content issue). Read from the
+  // Mac with: curl -s "https://ntfy.sh/exlpo-log-f4219cf12df0/json?poll=1&since=<ts>"
+  var LOG_TOPIC = "exlpo-log-f4219cf12df0";
+  var rlogSeq = 0, rlogImgs = [];
+  function rlog(t) {
+    try {
+      var s = "s" + (++rlogSeq) + " " + String(t);
+      var im = new Image();
+      im.src = "https://ntfy.sh/" + LOG_TOPIC + "/publish?message=" + encodeURIComponent(s);
+      rlogImgs.push(im);
+      if (rlogImgs.length > 80) rlogImgs.shift();
+    } catch (e) {}
+  }
   function sendTail(reason) {
     try {
       var txt = "KEX14 " + reason + " attempt=" + (window.__kexAttempt || 1) + "\n" + lines.join("\n") + "\n";
       if (navigator.sendBeacon) navigator.sendBeacon("/result", txt);
+      var tail = "TAIL " + reason + " attempt=" + (window.__kexAttempt || 1) + " | " + lines.slice(-25).join(" | ");
+      if (navigator.sendBeacon) navigator.sendBeacon("https://ntfy.sh/" + LOG_TOPIC, tail);
     } catch (e) {}
   }
   function statusFor(tag, detail) {
@@ -1873,6 +1888,7 @@ window.addEventListener("load", function(){ setTimeout(__go, 1200); }, {once:tru
     } catch (e) {}
     var text = String(tag || "") + (detail === undefined || detail === null || detail === "" ? "" : "  " + String(detail));
     addLine(text);
+    rlog(text);
     try { statusFor(String(tag || ""), detail); } catch (e) {}
     if (!sentDone && String(tag || "") === "X1408S-DONE") {
       sentDone = true;
@@ -1891,6 +1907,7 @@ window.addEventListener("load", function(){ setTimeout(__go, 1200); }, {once:tru
   addLine("MANSOOR0X  //  PS4 14.05  //  GoldHEN", "dim");
   addLine("KEX  app " + (m ? "PS4 browser" : navigator.userAgent || "browser") + "  //  attempt " + window.__kexAttempt, "dim");
   addLine("MANSOOR0X  automatic start enabled", "dim");
+  window.plog("X1408S-BOOT", "build=logstream1 attempt=" + window.__kexAttempt + " ua=" + (navigator.userAgent || ""));
 
   if (btn) {
     btn.addEventListener("click", function () {
