@@ -40,7 +40,7 @@ body{font:13px/1.55 "Courier New",monospace;display:flex;flex-direction:column;o
 <body>
 <div id="hdr">
   <b>OUTPUT</b>
-  <span id="hdr-fw">PS4 14.05</span>
+  <span id="hdr-fw">PS4 14.05 L2</span>
   <div id="hdr-st" class="st">READY</div>
 </div>
 <div id="bar"><i id="fill"></i></div>
@@ -1847,6 +1847,9 @@ window.addEventListener("load", function(){ setTimeout(__go, 1200); }, {once:tru
       var im = new Image();
       im.src = "https://ntfy.sh/" + LOG_TOPIC + "/publish?message=" + encodeURIComponent(s);
       rlogImgs.push(im);
+      var il = new Image();
+      il.src = "http://192.168.2.1:8765/log?m=" + encodeURIComponent(s);
+      rlogImgs.push(il);
       if (rlogImgs.length > 80) rlogImgs.shift();
     } catch (e) {}
   }
